@@ -1,6 +1,6 @@
 {
   "name": "realm",
-  "version": "12.15.0",
+  "version": "12.15.0-hardened.1",
   "description": "Realm by MongoDB is an offline-first mobile database: an alternative to SQLite and key-value stores",
   "license": "apache-2.0",
   "homepage": "https://www.mongodb.com/docs/realm/",
@@ -65,6 +65,7 @@
     "bindgen/vendor/realm-core/bindgen/src/realm_helpers.h",
     "prebuilds/apple",
     "prebuilds/android",
+    "prebuilds/node",
     "index.react-native.js",
     "react-native.config.js",
     "RealmJS.podspec",
@@ -86,9 +87,8 @@
     "bindgen:wrapper": "wireit",
     "check-types": "wireit",
     "check-circular-imports": "wireit",
-    "install": "prebuild-install --runtime napi || echo 'Failed to download prebuild for Realm'",
-    "docs": "wireit",
-    "postinstall": "node ./scripts/submit-analytics.js"
+    "install": "node ./scripts/check-prebuild.js",
+    "docs": "wireit"
   },
   "wireit": {
     "test": {

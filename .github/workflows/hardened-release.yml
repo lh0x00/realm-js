@@ -22,9 +22,6 @@ jobs:
           - os: linux
             runner: ubuntu-latest
             arch: x64
-          - os: windows
-            runner: windows-latest
-            arch: x64
           - os: darwin
             runner: macos-latest
             arch: arm64

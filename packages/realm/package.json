@@ -274,5 +274,12 @@
     "type": "git",
     "url": "https://github.com/lh0x00/realm-js.git",
     "directory": "packages/realm"
+  },
+  "binary": {
+    "module_name": "realm",
+    "module_path": "prebuilds/node",
+    "napi_versions": [
+      6
+    ]
   }
 }

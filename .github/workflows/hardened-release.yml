@@ -118,3 +118,27 @@ jobs:
             realmz-*-napi-*.tar.gz
             realmz-*.tgz
           generate_release_notes: true
+
+  publish-npm:
+    name: Publish to npm
+    needs: [package]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download tarball
+        uses: actions/download-artifact@v4
+        with:
+          name: npm-tarball
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Publish
+        run: npm publish realmz-*.tgz --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

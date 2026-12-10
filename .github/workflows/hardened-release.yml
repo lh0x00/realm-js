@@ -24,10 +24,10 @@ jobs:
             runner: ubuntu-latest
             arch: x64
           - os: darwin
-            runner: macos-14
+            runner: macos-13
             arch: arm64
           - os: darwin
-            runner: macos-14
+            runner: macos-13
             arch: x64
     steps:
       - name: Checkout code

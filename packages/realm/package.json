@@ -1,6 +1,6 @@
 {
-  "name": "realm",
-  "version": "12.15.0-hardened.1",
+  "name": "realmz",
+  "version": "12.15.1",
   "description": "Realm by MongoDB is an offline-first mobile database: an alternative to SQLite and key-value stores",
   "license": "apache-2.0",
   "homepage": "https://www.mongodb.com/docs/realm/",
@@ -87,7 +87,7 @@
     "bindgen:wrapper": "wireit",
     "check-types": "wireit",
     "check-circular-imports": "wireit",
-    "install": "node ./scripts/check-prebuild.js",
+    "install": "prebuild-install --runtime napi || echo 'No prebuilt binary available for this platform \u2014 see github.com/lh0x00/realm-js/releases'",
     "docs": "wireit"
   },
   "wireit": {
@@ -272,16 +272,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/realm/realm-js.git",
+    "url": "https://github.com/lh0x00/realm-js.git",
     "directory": "packages/realm"
-  },
-  "binary": {
-    "module_name": "realm",
-    "module_path": "prebuilds/node",
-    "host": "https://static.realm.io",
-    "remote_path": "realm-js-prebuilds/{version}",
-    "napi_versions": [
-      6
-    ]
   }
 }

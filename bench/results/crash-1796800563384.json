@@ -1,0 +1,202 @@
+{
+ "schema": "realmcrash/1",
+ "timestamp": "2026-12-09T07:16:03.377Z",
+ "trials": 12,
+ "pass": 0,
+ "violations": [
+  {
+   "trial": 0,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 350,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 1,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 111,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 2,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 321,
+   "acked": 1,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 3,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 176,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 4,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 58,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 5,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 226,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 6,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 165,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 7,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 354,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 8,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 302,
+   "acked": 120,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 9,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 103,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 10,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 274,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 11,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 184,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  }
+ ],
+ "results": [
+  {
+   "trial": 0,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 350,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 1,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 111,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 2,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 321,
+   "acked": 1,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 3,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 176,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 4,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 58,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 5,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 226,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 6,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 165,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 7,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 354,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 8,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 302,
+   "acked": 120,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 9,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 103,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 10,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 274,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  },
+  {
+   "trial": 11,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 184,
+   "acked": 0,
+   "verdict": "OPEN-STALL"
+  }
+ ]
+}

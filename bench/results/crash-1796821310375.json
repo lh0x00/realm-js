@@ -1,0 +1,33 @@
+{
+ "schema": "realmcrash/1",
+ "timestamp": "2026-12-09T13:01:50.374Z",
+ "trials": 2,
+ "pass": 2,
+ "violations": [],
+ "results": [
+  {
+   "trial": 0,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 382,
+   "acked": 679,
+   "verifyMs": 70,
+   "maxId": 679,
+   "opened": true,
+   "count": 680,
+   "verdict": "PASS"
+  },
+  {
+   "trial": 1,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 286,
+   "acked": 274,
+   "verifyMs": 74,
+   "maxId": 274,
+   "opened": true,
+   "count": 275,
+   "verdict": "PASS"
+  }
+ ]
+}

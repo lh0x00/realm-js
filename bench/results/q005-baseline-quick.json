@@ -1,0 +1,54 @@
+{
+ "captured": "2026-12-09",
+ "build": "release",
+ "machine_load": "high (loadavg 5-17, external processes) \u2014 latencies noise-inflated; structure/bytes reliable",
+ "scale": 0.2,
+ "S1-message-list-scroll": {
+  "ingestMsPer1k": 77.02,
+  "scroll": {
+   "mean": 0.139,
+   "p50": 0.102,
+   "p95": 0.464
+  },
+  "incomingWrite": {
+   "mean": 1.675,
+   "p50": 0.913,
+   "p95": 5.069
+  },
+  "fileBytes": 131072,
+  "objects": 420
+ },
+ "S2-sync-ingestion": {
+  "batchCommit": {
+   "mean": 3.713,
+   "p50": 1.988,
+   "p95": 15.44
+  },
+  "objectsPerSec": 5386,
+  "fileBytes": 524288
+ },
+ "S3-mixed-ttl-churn": {
+  "cycleCommit": {
+   "mean": 2.709,
+   "p50": 1.231,
+   "p95": 3.321
+  },
+  "hysteresisRatio": 8,
+  "sizeAfterSeed": 131072,
+  "sizeAfterChurn": 1048576,
+  "liveObjects": 2200
+ },
+ "S4-browse-detail-read": {
+  "listQuery": {
+   "mean": 0.0294,
+   "p50": 0.0147,
+   "p95": 0.0462
+  },
+  "detailReadPerObject": {
+   "mean": 0.00193,
+   "p50": 0.00155,
+   "p95": 0.00325
+  }
+ },
+ "harness_note": "fixed loop-bound precedence bug ((r<N)||40 infinite loop) + writeSync flush; S4 initially misdiagnosed as product hang \u2014 harness artifact (M-003 pattern repeated: harness first)"
+}

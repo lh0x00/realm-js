@@ -1,0 +1,8 @@
+{
+  "name": "vs-upstream-bench",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "realm": "12.15.0"
+  }
+}

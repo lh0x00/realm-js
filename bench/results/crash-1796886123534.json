@@ -1,0 +1,81 @@
+{
+ "schema": "realmcrash/1",
+ "timestamp": "2026-12-10T07:02:03.532Z",
+ "trials": 6,
+ "pass": 6,
+ "violations": [],
+ "results": [
+  {
+   "trial": 0,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 285,
+   "acked": 938,
+   "verifyMs": 139,
+   "maxId": 938,
+   "opened": true,
+   "count": 939,
+   "verdict": "PASS"
+  },
+  {
+   "trial": 1,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 360,
+   "acked": 177,
+   "verifyMs": 104,
+   "maxId": 177,
+   "opened": true,
+   "count": 178,
+   "verdict": "PASS"
+  },
+  {
+   "trial": 2,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 293,
+   "acked": 96,
+   "verifyMs": 497,
+   "maxId": 96,
+   "opened": true,
+   "count": 97,
+   "verdict": "PASS"
+  },
+  {
+   "trial": 3,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 392,
+   "acked": 67,
+   "verifyMs": 159,
+   "maxId": 67,
+   "opened": true,
+   "count": 68,
+   "verdict": "PASS"
+  },
+  {
+   "trial": 4,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 276,
+   "acked": 480,
+   "verifyMs": 150,
+   "maxId": 480,
+   "opened": true,
+   "count": 481,
+   "verdict": "PASS"
+  },
+  {
+   "trial": 5,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 221,
+   "acked": 39,
+   "verifyMs": 187,
+   "maxId": 39,
+   "opened": true,
+   "count": 40,
+   "verdict": "PASS"
+  }
+ ]
+}

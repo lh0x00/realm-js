@@ -1,0 +1,226 @@
+{
+ "schema": "realmcrash/1",
+ "timestamp": "2026-12-09T07:20:22.001Z",
+ "trials": 12,
+ "pass": 0,
+ "violations": [
+  {
+   "trial": 0,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 117,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 1,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 138,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 2,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 62,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 3,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 164,
+   "acked": 9,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 4,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 338,
+   "acked": 329,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 5,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 83,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 6,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 224,
+   "acked": 54,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 7,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 74,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 8,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 88,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 9,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 139,
+   "acked": 32,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 10,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 305,
+   "acked": 125,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 11,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 384,
+   "acked": 58,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  }
+ ],
+ "results": [
+  {
+   "trial": 0,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 117,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 1,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 138,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 2,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 62,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 3,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 164,
+   "acked": 9,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 4,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 338,
+   "acked": 329,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 5,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 83,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 6,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 224,
+   "acked": 54,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 7,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 74,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 8,
+   "encrypted": false,
+   "large": false,
+   "delayMs": 88,
+   "acked": 0,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 9,
+   "encrypted": true,
+   "large": false,
+   "delayMs": 139,
+   "acked": 32,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 10,
+   "encrypted": false,
+   "large": true,
+   "delayMs": 305,
+   "acked": 125,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  },
+  {
+   "trial": 11,
+   "encrypted": true,
+   "large": true,
+   "delayMs": 384,
+   "acked": 58,
+   "verdict": "OPEN-STALL",
+   "writerErr": ""
+  }
+ ]
+}

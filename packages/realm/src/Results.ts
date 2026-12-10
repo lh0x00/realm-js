@@ -114,6 +114,66 @@ export class Results<T = unknown> extends OrderedCollection<
    * @throws An {@link Error} if no property with the name exists.
    * @since 2.0.0
    */
+  /**
+   * Extract all rows as plain JavaScript arrays in a single native pass,
+   * eliminating the per-property JS/native crossing cost of iterating objects
+   * and reading their properties individually.
+   *
+   * Row order matches the order of this collection. Within each row, values
+   * appear in the order of `propertyNames` if given; otherwise all extractable
+   * scalar properties in schema declaration order (collection/link properties
+   * are silently excluded from the default projection). Values are converted
+   * exactly as per-property access
+   * would convert them, but the result is a static snapshot: the arrays do
+   * not live-update.
+   *
+   * Collection-typed properties (lists, sets, dictionaries), linking-object
+   * properties, and object-link properties are not extractable as single
+   * cells (linked objects inherently require per-object resolution);
+   * requesting them throws.
+   *
+   * Note: very large result sets materialize fully in memory; prefer
+   * projecting only the needed properties and/or windowing the results.
+   * @param propertyNames - Optional projection of properties to extract, in order.
+   * @returns An array of rows, each row an array of plain JavaScript values.
+   * @since 12.x
+   */
+  plainValues(propertyNames?: string[]): unknown[][] {
+    const { classHelpers, type } = this;
+    assert(type === "object" && classHelpers, "plainValues is only supported on results of objects");
+    const collectionFlag = binding.PropertyType.Collection;
+    const linkingObjects = binding.PropertyType.LinkingObjects;
+    const objectType = binding.PropertyType.Object;
+    const isExtractable = (helper: { type: binding.PropertyType }) => {
+      const isCollection = (helper.type & collectionFlag) !== 0;
+      const baseType = helper.type & ~collectionFlag & ~binding.PropertyType.Nullable;
+      return !isCollection && baseType !== linkingObjects && baseType !== objectType;
+    };
+    // Default projection: every extractable scalar property in schema order — schemas
+    // commonly contain links/collections and the default must remain useful for them.
+    const names = propertyNames ?? classHelpers.properties.names.filter((n) => isExtractable(classHelpers.properties.get(n)));
+    const helpers = names.map((name) => {
+      const helper = classHelpers.properties.get(name);
+      assert(helper, `Property '${name}' does not exist on object type`);
+      assert(
+        isExtractable(helper),
+        `plainValues cannot extract collection, linkingObjects, or object-link property '${name}'`,
+      );
+      return helper;
+    });
+    const columnKeys = helpers.map((h) => h.columnKey);
+    const rawRows: unknown[][] = binding.Helpers.extractRows(this.internal, columnKeys);
+    const converters = helpers.map((h) => h.fromBinding);
+    // Convert in place: the marshaled rows are freshly-created plain arrays owned by
+    // this call, so mutating them avoids a second full allocation pass over all cells.
+    for (const row of rawRows) {
+      for (let i = 0; i < row.length; i++) {
+        row[i] = converters[i](row[i]);
+      }
+    }
+    return rawRows;
+  }
+
   update(propertyName: keyof Unmanaged<T>, value: Unmanaged<T>[typeof propertyName]): void {
     assert.string(propertyName);
     const { classHelpers, type, results } = this;

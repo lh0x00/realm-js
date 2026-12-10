@@ -19,7 +19,7 @@
 import os from "node:os";
 import process from "node:process";
 
-import { config, version } from "realm/package.json";
+import { config, version } from "realmz/package.json";
 
 import { inject } from "../device-info";
 

@@ -18,7 +18,7 @@
 
 import { Platform } from "react-native";
 
-import { config, version } from "realm/package.json";
+import { config, version } from "realmz/package.json";
 
 import { inject } from "../device-info";
 import { binding } from "../binding";

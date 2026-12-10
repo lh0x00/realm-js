@@ -140,7 +140,7 @@
       ]
     },
     "bindgen:configure": {
-      "command": "cmake-js configure --debug --directory binding/node"
+      "command": "cmake-js configure --directory binding/node"
     },
     "bindgen:build:node": {
       "command": "cmake --build binding/node/build --target realm-js-node",

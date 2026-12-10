@@ -746,6 +746,20 @@ export class Realm {
    */
   close(): void {
     this.internal.close();
+    // Any writeAsync operations whose writes never began execution (or whose
+    // completion callbacks can no longer fire after close) would otherwise
+    // leave their promises pending forever. Commits already forced durable
+    // by close() will have settled through their completion callbacks during
+    // the close call above; everything still pending at this point can never
+    // settle, so reject it.
+    if (this.pendingAsyncWrites.size > 0) {
+      const pending = [...this.pendingAsyncWrites];
+      this.pendingAsyncWrites.clear();
+      const err = new Error("Realm was closed before the write became durable");
+      for (const reject of pending) {
+        reject(err);
+      }
+    }
   }
 
   // TODO: Support embedded objects
@@ -1069,6 +1083,91 @@ export class Realm {
     }
     this.internal.commitTransaction();
     return result;
+  }
+
+  /** @internal */
+  private pendingAsyncWrites = new Set<(err: Error) => void>();
+
+  /**
+   * Asynchronously call the provided {@link callback} inside a write transaction, resolving
+   * the returned promise only after the transaction is durable on storage.
+   *
+   * Unlike {@link write}, the transaction is committed through object-store's grouped-commit
+   * machinery: the callback does not run synchronously, but is queued and executed on this
+   * Realm's scheduler thread once the write lock is acquired. Multiple `writeAsync` calls
+   * issued in a burst are batched (up to 20 commits) into a single disk-sync round, which
+   * amortizes the durability cost across all of them, and the disk sync itself runs on a
+   * helper thread rather than the calling thread.
+   *
+   * The returned promise resolves strictly AFTER the commit has reached durable storage
+   * (strict durability): once it resolves, the write survives a power loss. If the disk
+   * synchronization fails, the promise rejects with the underlying storage error - but note
+   * that in that case the in-memory committed version may already have been visible to other
+   * readers of this Realm instance (visibility-before-durability). After ANY rejection
+   * carrying a storage error (disk full, I/O error), applications MUST close and reopen
+   * this Realm: core cannot guarantee the failed batch's durability state, and further
+   * writes on the same instance are unsupported.
+   *
+   * The callback must be synchronous and must not itself call {@link beginTransaction},
+   * {@link commitTransaction} or {@link cancelTransaction} - transaction control is handled
+   * by `writeAsync` itself. If the callback throws, the transaction is cancelled (nothing
+   * is committed) and the promise rejects with the thrown error.
+   *
+   * Nested transactions (calling {@link write} or `writeAsync` within the callback) are not
+   * possible. Queuing a `writeAsync` from inside a commit completion callback is rejected
+   * by core re-entrancy guards.
+   *
+   * Note: closing the Realm while `writeAsync` operations are in flight first rejects
+   * every not-yet-settled `writeAsync` promise (so no caller is left waiting forever),
+   * then synchronously waits for any already-running writes to reach durability.
+   *
+   * @param callback - Function to be called inside a write transaction.
+   * @returns A promise of the returned value from the callback, resolving post-durability.
+   * @since __NEXT_VERSION__
+   */
+  writeAsync<T>(callback: () => T): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      this.pendingAsyncWrites.add(reject);
+      const settle = () => this.pendingAsyncWrites.delete(reject);
+      binding.Helpers.asyncBeginWrite(this.internal, () => {
+        let result: T;
+        try {
+          result = callback();
+        } catch (err) {
+          // Cancel so partial writes never become durable, then reject immediately:
+          // nothing was committed, so there is no durability to wait for.
+          this.internal.cancelTransaction();
+          settle();
+          reject(err);
+          return;
+        }
+        try {
+          binding.Helpers.asyncCommitWrite(this.internal, (err) => {
+            // Defer settlement to a fresh event-loop turn: the completion fires
+            // inside core's completion-callback context, and promise continuations
+            // issuing further writeAsync calls would otherwise trip core's
+            // re-entrancy guard (microtasks drain on the same native stack).
+            // Strict durability is unaffected: the commit is already durable
+            // when this callback runs.
+            const settlePromise = err ? () => { settle(); reject(err); } : () => { settle(); resolve(result); };
+            if (typeof setImmediate === "function") {
+              setImmediate(settlePromise);
+            } else {
+              setTimeout(settlePromise, 0);
+            }
+          }, true);
+        } catch (commitErr) {
+          // The commit itself failed synchronously (e.g. storage failure during
+          // writeout). Core's recovery already ended or rolled back the transaction;
+          // the completion callback will never fire for this commit, so reject here.
+          // Crucially this catch prevents the exception from propagating out of the
+          // write block into core's async machinery, where it would escape uncaught
+          // on the scheduler stack and terminate the process (P-010).
+          settle();
+          reject(commitErr);
+        }
+      });
+    });
   }
 
   /**

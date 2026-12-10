@@ -257,6 +257,10 @@ classes:
       - make_object_notifier
       - set_binding_context
       - get_or_create_object_with_primary_key
+      - async_begin_write
+      - async_commit_write
+      - async_cancel_write
+      - extract_rows
       - make_network_transport
       - delete_data_for_object
       - base64_decode

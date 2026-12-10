@@ -1,0 +1,120 @@
+name: hardened-release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CMAKE_VERSION: "3.27.9"
+
+jobs:
+  prebuild:
+    name: Prebuild ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            runner: ubuntu-latest
+            arch: x64
+          - os: windows
+            runner: windows-latest
+            arch: x64
+          - os: darwin
+            runner: macos-latest
+            arch: arm64
+          - os: darwin
+            runner: macos-latest
+            arch: x64
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: "recursive"
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: MSVC setup
+        if: ${{ runner.os == 'Windows' }}
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Setup CMake
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: ${{ env.CMAKE_VERSION }}
+
+      - name: Linux environment setup
+        if: ${{ matrix.runner == 'ubuntu-latest' }}
+        run: sudo apt-get install -y ninja-build
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build native module
+        run: npm run prebuild-node --workspace realmz
+        env:
+          PREBUILD_ARCH: ${{ matrix.arch }}
+
+      - name: Upload prebuild artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prebuild-${{ matrix.os }}-${{ matrix.arch }}
+          path: packages/realm/prebuilds/realmz-*-napi-*.tar.gz
+
+  package:
+    name: Pack npm tarball
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: "recursive"
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build TypeScript dist
+        run: npm run build:ts --workspace realmz
+
+      - name: Pack
+        run: cd packages/realm && npm pack
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-tarball
+          path: packages/realm/realmz-*.tgz
+
+  release:
+    name: Create GitHub release
+    needs: [prebuild, package]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          merge-multiple: true
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            realmz-*-napi-*.tar.gz
+            realmz-*.tgz
+          generate_release_notes: true

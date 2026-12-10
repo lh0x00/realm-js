@@ -86,6 +86,9 @@ jobs:
         env:
           PREBUILD_ARCH: arm64
 
+      - name: Clean build directory
+        run: rm -rf packages/realm/binding/node/build packages/realm/prebuilds/node
+
       - name: Build x64
         run: npm run prebuild-node --workspace realmz
         env:

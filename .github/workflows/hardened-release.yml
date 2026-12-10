@@ -63,6 +63,7 @@ jobs:
         run: npm run prebuild-node --workspace realmz
         env:
           PREBUILD_ARCH: ${{ matrix.arch }}
+          REALM_LINUX_SYSTEM_TOOLCHAIN: "1"
 
       - name: Upload prebuild artifact
         uses: actions/upload-artifact@v4

@@ -39,6 +39,7 @@ records:
       - path
       - cache
       - encryption_key
+      - sync_protocol
       - fifo_files_fallback_path
       - in_memory
       - schema

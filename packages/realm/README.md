@@ -50,7 +50,7 @@ await realm.writeAsync(() => {
 // commit is on disk here — and your event loop never felt it
 ```
 
-### 2. `REALM_SYNC_PROTOCOL=minimal2` — the redundancy, measured out
+### 2. `syncProtocol: "minimal2"` — the redundancy, measured out
 
 The upstream commit protocol issues window-granularity `msync(MS_SYNC)` rounds that
 scan whole memory windows regardless of how much actually changed — sequentially,
@@ -58,9 +58,18 @@ per window, per commit. Profiling proved these rounds coverage-redundant on macO
 (and worse on Linux, where each `msync` is a full `fdatasync` equivalent). `minimal2`
 eliminates them with **identical ordering and durability guarantees**:
 
-```bash
-REALM_SYNC_PROTOCOL=minimal2 node app.js
+```js
+const realm = new Realm({
+  path: "app.realm",
+  schema: [Message],
+  syncProtocol: "minimal2", // "legacy" | "minimal" | "minimal2"
+});
 ```
+
+Per-Realm, validated at open time, no migration needed — the protocol only changes
+*how* commits hit the disk, never the file format. A process-wide default can still
+be set with the `REALM_SYNC_PROTOCOL` environment variable; the per-Realm option
+takes precedence.
 
 ### 3. Benchmarks — measured, not claimed
 

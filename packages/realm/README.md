@@ -2,8 +2,8 @@
 
 # realmz
 
-**A performance-hardened community fork of [Realm](https://github.com/realm/realm-js) —
-the embedded database for JavaScript, with a reworked commit path.**
+**Realm — with the commit path rebuilt for performance.**
+A drop-in, performance-hardened patch of [Realm JS](https://github.com/realm/realm-js) `v12.15.0`.
 
 [![npm version](https://img.shields.io/npm/v/realmz)](https://www.npmjs.com/package/realmz)
 [![release](https://img.shields.io/github/v/release/lh0x00/realm-js)](https://github.com/lh0x00/realm-js/releases)
@@ -11,27 +11,30 @@ the embedded database for JavaScript, with a reworked commit path.**
 
 </div>
 
----
-
-MongoDB deprecated the Realm SDKs in September 2024 and stopped investing in the
-storage engine years before that. `realmz` continues where the upstream left off:
-same API, same file format, same battle-tested core — with the commit machinery
-rebuilt from first principles and measured, end to end, on real hardware.
-
 ```
 npm install realmz
 ```
-
-Drop-in replacement for `realm`. If your code works with Realm 12.x, it works with realmz.
 
 ```diff
 - import Realm from "realm";
 + import Realm from "realmz";
 ```
 
-## What you get
+Same API, same file format, same core — everything you know from Realm 12.x works
+unchanged. What changes is underneath: **20 surgical patches to the storage engine's
+commit machinery**, each one hypothesis-driven, measured before and after, and
+documented in an open [research series](https://github.com/lh0x00/realm-js/tree/feature/storage-engine-hardening/research/storage-durability).
 
-### `writeAsync()` — commits that don't block your event loop
+---
+
+## What this patch does
+
+MongoDB deprecated the Realm SDKs in September 2024 and storage-engine development
+had stopped long before that. The commit path still carries design decisions made
+for hardware and kernels of a decade ago. realmz reworks exactly that layer —
+nothing else.
+
+### 1. `writeAsync()` — commits that don't block your event loop
 
 Upstream Realm executes every commit — including the disk sync — **on the JS thread**.
 A 5 ms commit is 5 ms of frozen UI, frozen event loop, frozen everything.
@@ -47,31 +50,24 @@ await realm.writeAsync(() => {
 // commit is on disk here — and your event loop never felt it
 ```
 
-### `REALM_SYNC_PROTOCOL=minimal2` — a commit path with the redundancy measured out
+### 2. `REALM_SYNC_PROTOCOL=minimal2` — the redundancy, measured out
 
 The upstream commit protocol issues window-granularity `msync(MS_SYNC)` rounds that
 scan whole memory windows regardless of how much actually changed — sequentially,
-per window, per commit. Profiling showed these rounds are coverage-redundant on
-macOS (and worse on Linux, where each `msync` is a full `fdatasync` equivalent).
-
-`minimal2` eliminates them while preserving identical ordering and durability
-guarantees:
+per window, per commit. Profiling proved these rounds coverage-redundant on macOS
+(and worse on Linux, where each `msync` is a full `fdatasync` equivalent). `minimal2`
+eliminates them with **identical ordering and durability guarantees**:
 
 ```bash
 REALM_SYNC_PROTOCOL=minimal2 node app.js
 ```
 
-### Everything else you already know
+### 3. Benchmarks — measured, not claimed
 
-Objects as objects, not ORM rows. Live queries. Encryption at rest (AES-256).
-Relationships, migrations, notifications. The full Realm feature set, unchanged.
-
-## Benchmarks
-
-Measured on Apple M4, macOS, Node 20 — frozen workload definitions
-([`bench/WORKLOADS.md`](https://github.com/lh0x00/realm-js/blob/feature/storage-engine-hardening/bench/WORKLOADS.md)), 300 measured iterations per cell,
-same hardware, same binary except the commit protocol.
-**Small-commit latency, p50 — lower is better:**
+Apple M4, macOS, Node 20. Frozen workload definitions
+([`bench/WORKLOADS.md`](https://github.com/lh0x00/realm-js/blob/feature/storage-engine-hardening/bench/WORKLOADS.md)),
+300 measured iterations per cell, same hardware, same binary except the commit protocol.
+Small-commit latency, p50 — lower is better:
 
 | workload | upstream (legacy) | realmz `minimal2` | speedup |
 |---|---:|---:|---:|
@@ -87,21 +83,19 @@ same hardware, same binary except the commit protocol.
 | 20 × `write()` (serial, blocking) | 11.7 ms |
 | 20 × `writeAsync()` (burst, batched) | **5.8 ms** |
 
-How to read these numbers honestly:
+How to read these honestly:
 
-- **The win is in commit latency, not bulk throughput.** Large batches (W2) are
-  dominated by object materialization and memcpy, not the sync machinery — parity
-  there is expected, not a disappointment.
-- Numbers are single-platform (macOS/arm64). Ratios transfer better than absolute
-  values; Linux measurements are pending on the roadmap.
+- **The win is commit latency, not bulk throughput.** Large batches are dominated by
+  object materialization and memcpy, not sync machinery — parity there is expected.
+- Single-platform measurements (macOS/arm64). Ratios transfer better than absolutes;
+  Linux numbers are on the roadmap.
 - The durability contract is unchanged: commits are ordered and survive process
-  crashes. Like upstream — and like default SQLite — power-loss durability
-  (`F_FULLFSYNC` semantics) is *not* on the commit path; that costs ~4 ms/commit
-  on this hardware, which is why nothing mobile does it.
-- Full methodology, raw data, and the 10-artifact research series behind these
-  patches: [`research/storage-durability/`](https://github.com/lh0x00/realm-js/tree/feature/storage-engine-hardening/research/storage-durability).
+  crashes. Like upstream — and default SQLite — power-loss durability (`F_FULLFSYNC`
+  semantics) is *not* on the commit path; it costs ~4 ms/commit on this hardware,
+  which is why nothing mobile does it.
+- Full methodology and raw data: [`research/storage-durability/`](https://github.com/lh0x00/realm-js/tree/feature/storage-engine-hardening/research/storage-durability).
 
-## Platform support
+### Platform support
 
 Prebuilt binaries download automatically at install time — no toolchain needed:
 
@@ -111,42 +105,118 @@ Prebuilt binaries download automatically at install time — no toolchain needed
 | macOS x64 (Intel) | ✅ prebuilt |
 | Linux x64 | ✅ prebuilt |
 | Windows x64 | 🚧 CI diagnosis in progress |
-| React Native | ⚠️ unvalidated — upstream compat layer not yet rebased |
+| React Native | ⚠️ unvalidated — use upstream `realm` for RN production |
 
-Node.js 18+. Electron supported wherever prebuilds cover.
+Node.js 18+. Versioning honesty: realmz `12.15.x` = upstream **v12.15.0** base +
+patches. The npm `realm@20.x` line is maintenance/compat versioning of the same
+engine, not engine development — we keep the base version visible in ours.
 
-## Why a fork?
+---
+---
 
-The upstream [`realm/realm-js`](https://github.com/realm/realm-js) repository is
-archived-in-all-but-name: deprecation banner, maintenance-only versioning, zero
-storage-engine development. The core is excellent engineering — but its commit
-path was written for hardware and kernels of a decade ago, and nobody was going
-to modernize it.
+# The Realm Database
 
-realmz is that modernization, done the careful way: every change hypothesis-driven,
-measured before and after, crash-tested, and documented. 20 surgical patches to
-`realm-core`, each with its own evidence trail. The research series in
-[`research/storage-durability/`](https://github.com/lh0x00/realm-js/tree/feature/storage-engine-hardening/research/storage-durability) is the full story —
-profiling methodology, kernel-source-level analysis of what `msync`/`fsync`/`fdatasync`
-actually do on each platform, and the optimization roadmap for what comes next.
+*Everything below is the original Realm you know — unchanged in realmz.*
 
-## Versioning honesty
+Realm is a mobile database that runs directly inside phones, tablets or wearables.
+This project hosts the JavaScript & TypeScript implementation of Realm, supporting
+React Native (JSC & Hermes on iOS & Android), Node.js and Electron
+(on Windows, MacOS and Linux).
 
-realmz `12.15.x` is built on upstream **v12.15.0** — the last real feature release.
-The npm `realm@20.x` line is maintenance/compat versioning of the same engine,
-not engine development. We keep upstream's base version visible in ours so you
-always know exactly what you're standing on.
+> [!NOTE]
+> MongoDB announced the deprecation of Atlas Device Sync + Realm SDKs in September
+> 2024 ([upstream notice](https://www.mongodb.com/docs/atlas/device-sdks/deprecation/)).
+> The local database — everything on this page — is fully functional and needs no
+> cloud service. realmz maintains the engine going forward.
 
-## Development
+## Features
+
+* **Mobile-first:** Realm is the first database built from the ground up to run directly inside phones, tablets and wearables.
+* **Simple:** Data is directly [exposed as objects](https://www.mongodb.com/docs/atlas/device-sdks/sdk/node/realm-files/) and [queryable by code](https://www.mongodb.com/docs/atlas/device-sdks/sdk/node/crud/query-data/), removing the need for ORM's riddled with performance & maintenance issues.
+* **Modern:** The database supports relationships, generics, and vectorization.
+* **Fast:** It is faster than even raw SQLite on common operations, while maintaining an extremely rich feature set. *(Faster still with realmz — see benchmarks above.)*
+
+## Getting Started
+
+Please see the detailed instructions in the docs to use [Realm for Node.js](https://www.mongodb.com/docs/atlas/device-sdks/sdk/node/) and [Realm for React Native](https://www.mongodb.com/docs/atlas/device-sdks/sdk/react-native/). Please notice that currently only Node.js version 18 or later is supported. For React Native users, there is a [compatibility matrix](https://github.com/realm/realm-js/blob/HEAD/COMPATIBILITY.md) showing which versions are supported.
+
+## Documentation
+
+The documentation for React Native can be found at [mongodb.com/docs/atlas/device-sdks/sdk/react-native/](https://www.mongodb.com/docs/atlas/device-sdks/sdk/react-native/), for Node.js at [mongodb.com/docs/atlas/device-sdks/sdk/node/](https://www.mongodb.com/docs/atlas/device-sdks/sdk/node/). The API reference is located at [docs.mongodb.com/realm-sdks/js/latest/](https://docs.mongodb.com/realm-sdks/js/latest/).
+
+If you are using React Native, also take a look at [`@realm/react`](https://www.npmjs.com/package/@realm/react), which provides React hooks to make working with Realm easier.
+
+### TypeScript models
+
+[TypeScript](https://www.typescriptlang.org/) support consists of accurate TypeScript definitions plus [`@realm/babel-plugin`](https://www.npmjs.com/package/@realm/babel-plugin) to transform TypeScript classes to Realm schemas:
+
+```typescript
+class Task extends Realm.Object<Task, "description"> {
+  _id = new Realm.BSON.ObjectId();
+  description!: string;
+  @index
+  isComplete = false;
+
+  static primaryKey = "_id";
+
+  constructor(realm, description: string) {
+    super(realm, { description });
+  }
+}
+```
+
+## Template apps
+
+TypeScript templates to get started quickly:
+
+- [Expo](https://github.com/realm/realm-js/tree/main/templates/expo-template#readme)
+- [React Native](https://github.com/realm/realm-js/tree/main/templates/react-native-template#readme)
+
+## Getting Help
+
+* **Need help with your code?**: Look for previous questions on the [#realm tag](https://stackoverflow.com/questions/tagged/realm?sort=newest) — or [ask a new question](https://stackoverflow.com/questions/ask?tags=realm).
+* **Have a bug to report?** [Open an issue on the fork](https://github.com/lh0x00/realm-js/issues/new). If possible, include the version, a full log, the Realm file, and a project that shows the issue.
+* **Have a feature request?** [Open an issue](https://github.com/lh0x00/realm-js/issues/new). Tell us what the feature should do, and why you want the feature.
+
+## Known issues
+
+* Realm is not compatible with the legacy Chrome Debugger. The following debugging methods are supported:
+   * [Hermes Debugger](https://reactnative.dev/docs/debugging#opening-the-debugger) is the recommended way for debugging modern React Native apps.
+   * [Safari](https://reactnative.dev/docs/debugging#safari-developer-tools) also has a similar feature set, but requires [some setup](https://blog.nparashuram.com/2019/10/debugging-react-native-ios-apps-with.html) and only supports debugging in iOS.
+
+## Troubleshooting missing binary
+
+If after installing you hit `Could not find the Realm binary`:
+
+**Compatibility** — consult [`COMPATIBILITY.md`](https://github.com/realm/realm-js/blob/HEAD/COMPATIBILITY.md) for supported `node` / `react-native` / `expo` versions.
+
+**React Native iOS** — usually stale pods: run `npx pod-install`. If that doesn't help, clear caches:
+
+```
+rm -rf ios/Pods
+rm ios/Podfile.lock
+rm -rf ~/Library/Developer/Xcode/DerivedData
+```
+
+**React Native Android** — usually a stale build: `cd android && ./gradlew clean`, then rebuild.
+
+**Node.js / Electron** — realmz downloads prebuilt binaries from its
+[GitHub releases](https://github.com/lh0x00/realm-js/releases) at install time.
+If the download failed (proxy, offline), check that
+`node_modules/realmz/prebuilds/node/realm.node` exists; reinstalling with network
+access fixes it.
+
+## Building from source
 
 ```bash
 git clone --recursive https://github.com/lh0x00/realm-js.git
 cd realm-js && npm install
 ```
 
-Releases are tag-triggered CI: linux binaries build in GitHub Actions, macOS
+Releases are tag-triggered CI: Linux binaries build in GitHub Actions, macOS
 binaries are cross-compiled and attached, npm publish is automatic. See
 [`.github/workflows/hardened-release.yml`](https://github.com/lh0x00/realm-js/blob/feature/storage-engine-hardening/.github/workflows/hardened-release.yml).
+For general SDK build instructions, see [building.md](https://github.com/realm/realm-js/blob/HEAD/contrib/building.md).
 
 ## License
 

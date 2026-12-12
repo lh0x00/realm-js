@@ -113,7 +113,8 @@ Prebuilt binaries download automatically at install time — no toolchain needed
 | macOS arm64 (Apple Silicon) | ✅ prebuilt |
 | macOS x64 (Intel) | ✅ prebuilt |
 | Linux x64 | ✅ prebuilt |
-| Windows x64 | 🚧 CI diagnosis in progress |
+| Linux arm64 | ✅ prebuilt |
+| Windows x64 | ✅ prebuilt |
 | React Native | ⚠️ unvalidated — use upstream `realm` for RN production |
 
 Node.js 18+. Versioning honesty: realmz `12.15.x` = upstream **v12.15.0** base +

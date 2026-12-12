@@ -216,6 +216,15 @@ If the download failed (proxy, offline), check that
 `node_modules/realmz/prebuilds/node/realm.node` exists; reinstalling with network
 access fixes it.
 
+**npm 12+** — recent npm versions block install scripts by default, which
+silently skips the binary download. If `prebuilds/node/realm.node` is missing
+after install, allow the script once per project:
+
+```
+npm install-scripts approve realmz
+npm rebuild realmz
+```
+
 ## Building from source
 
 ```bash

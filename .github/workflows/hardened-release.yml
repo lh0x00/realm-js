@@ -83,7 +83,7 @@ jobs:
     # cross-compile. macOS runner capacity is the scarcest resource in the
     # matrix, so we pay one queue wait instead of two.
     name: Prebuild darwin arm64+x64
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

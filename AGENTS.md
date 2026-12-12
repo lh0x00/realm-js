@@ -23,6 +23,12 @@
 
 ## Release process
 1. Bump `packages/realm/package.json` version FIRST, commit, then `git tag v<X> && git push fork v<X>` — tag push triggers the only workflow `.github/workflows/hardened-release.yml`.
-2. CI builds linux-x64 + packs npm tarball + creates release + publishes npm (needs: tags must match package.json version exactly).
-3. darwin binaries are NOT built by CI (free accounts get no arm64 macOS runners, Intel pool is starvation-city): build locally per-arch with the invocation above, package tarballs named `realmz-v<ver>-napi-v6-darwin-<arch>.tar.gz` (inner path `prebuilds/node/realm.node`), upload with `gh release upload v<X> <files> --repo lh0x00/realmz`.
-4. npm registry propagation takes minutes after publish — tarball 404s right after publish are normal; wait ~10min before declaring failure. `npm view` also caches aggressively — verify with `curl -s https://registry.npmjs.org/realmz`.
+2. CI builds ALL platforms fully automated — no manual steps: linux-x64 (ubuntu-latest), linux-arm64 (ubuntu-24.04-arm native, core PATCH 0016 handles it), darwin arm64+x64 (one macos-15 job: native arm64 then x64 cross-compile), windows-x64 (windows-2022 — pinned because cmake-js 6.3.2 doesn't recognize VS2026 on windows-latest). Then packs, creates the release, publishes npm.
+3. The release job hard-fails unless all 5 platform tarballs + npm tarball are present — a partial matrix can never produce a release.
+4. Iterate on build failures with `gh workflow run hardened-release.yml --repo lh0x00/realmz --ref feature/storage-engine-hardening` — release/publish jobs are tag-gated, so dispatch runs only build.
+5. npm registry propagation takes minutes after publish — tarball 404s right after publish are normal; wait ~10min before declaring failure. `npm view` also caches aggressively — verify with `curl -s https://registry.npmjs.org/realmz`.
+
+## CI runner labels (as of 2026-12)
+- `macos-14` is RETIRED (2026-11-02) — jobs on it are cancelled within seconds with "'macos-14-arm64-us-default' is not supported". Use `macos-15` (arm64 M1, free for public repos).
+- `windows-latest` ships VS2026 which cmake-js 6.3.2 can't detect — use `windows-2022`.
+- `ubuntu-24.04-arm` = native arm64 linux, free for public repos.

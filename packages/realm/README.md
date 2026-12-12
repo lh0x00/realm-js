@@ -6,8 +6,8 @@
 A drop-in, performance-hardened patch of [Realm JS](https://github.com/realm/realm-js) `v12.15.0`.
 
 [![npm version](https://img.shields.io/npm/v/realmz)](https://www.npmjs.com/package/realmz)
-[![release](https://img.shields.io/github/v/release/lh0x00/realm-js)](https://github.com/lh0x00/realm-js/releases)
-[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/lh0x00/realm-js/blob/feature/storage-engine-hardening/LICENSE)
+[![release](https://img.shields.io/github/v/release/lh0x00/realmz)](https://github.com/lh0x00/realmz/releases)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/lh0x00/realmz/blob/feature/storage-engine-hardening/LICENSE)
 
 </div>
 
@@ -23,7 +23,7 @@ npm install realmz
 Same API, same file format, same core — everything you know from Realm 12.x works
 unchanged. What changes is underneath: **20 surgical patches to the storage engine's
 commit machinery**, each one hypothesis-driven, measured before and after, and
-documented in an open [research series](https://github.com/lh0x00/realm-js/tree/feature/storage-engine-hardening/research/storage-durability).
+documented in an open [research series](https://github.com/lh0x00/realmz/tree/feature/storage-engine-hardening/research/storage-durability).
 
 ---
 
@@ -74,7 +74,7 @@ takes precedence.
 ### 3. Benchmarks — measured, not claimed
 
 Apple M4, macOS, Node 20. Frozen workload definitions
-([`bench/WORKLOADS.md`](https://github.com/lh0x00/realm-js/blob/feature/storage-engine-hardening/bench/WORKLOADS.md)),
+([`bench/WORKLOADS.md`](https://github.com/lh0x00/realmz/blob/feature/storage-engine-hardening/bench/WORKLOADS.md)),
 300 measured iterations per cell, same hardware, same binary except the commit protocol.
 Small-commit latency, p50 — lower is better:
 
@@ -102,7 +102,7 @@ How to read these honestly:
   crashes. Like upstream — and default SQLite — power-loss durability (`F_FULLFSYNC`
   semantics) is *not* on the commit path; it costs ~4 ms/commit on this hardware,
   which is why nothing mobile does it.
-- Full methodology and raw data: [`research/storage-durability/`](https://github.com/lh0x00/realm-js/tree/feature/storage-engine-hardening/research/storage-durability).
+- Full methodology and raw data: [`research/storage-durability/`](https://github.com/lh0x00/realmz/tree/feature/storage-engine-hardening/research/storage-durability).
 
 ### Platform support
 
@@ -184,8 +184,8 @@ TypeScript templates to get started quickly:
 ## Getting Help
 
 * **Need help with your code?**: Look for previous questions on the [#realm tag](https://stackoverflow.com/questions/tagged/realm?sort=newest) — or [ask a new question](https://stackoverflow.com/questions/ask?tags=realm).
-* **Have a bug to report?** [Open an issue on the fork](https://github.com/lh0x00/realm-js/issues/new). If possible, include the version, a full log, the Realm file, and a project that shows the issue.
-* **Have a feature request?** [Open an issue](https://github.com/lh0x00/realm-js/issues/new). Tell us what the feature should do, and why you want the feature.
+* **Have a bug to report?** [Open an issue on the fork](https://github.com/lh0x00/realmz/issues/new). If possible, include the version, a full log, the Realm file, and a project that shows the issue.
+* **Have a feature request?** [Open an issue](https://github.com/lh0x00/realmz/issues/new). Tell us what the feature should do, and why you want the feature.
 
 ## Known issues
 
@@ -210,7 +210,7 @@ rm -rf ~/Library/Developer/Xcode/DerivedData
 **React Native Android** — usually a stale build: `cd android && ./gradlew clean`, then rebuild.
 
 **Node.js / Electron** — realmz downloads prebuilt binaries from its
-[GitHub releases](https://github.com/lh0x00/realm-js/releases) at install time.
+[GitHub releases](https://github.com/lh0x00/realmz/releases) at install time.
 If the download failed (proxy, offline), check that
 `node_modules/realmz/prebuilds/node/realm.node` exists; reinstalling with network
 access fixes it.
@@ -218,13 +218,13 @@ access fixes it.
 ## Building from source
 
 ```bash
-git clone --recursive https://github.com/lh0x00/realm-js.git
+git clone --recursive https://github.com/lh0x00/realmz.git
 cd realm-js && npm install
 ```
 
 Releases are tag-triggered CI: Linux binaries build in GitHub Actions, macOS
 binaries are cross-compiled and attached, npm publish is automatic. See
-[`.github/workflows/hardened-release.yml`](https://github.com/lh0x00/realm-js/blob/feature/storage-engine-hardening/.github/workflows/hardened-release.yml).
+[`.github/workflows/hardened-release.yml`](https://github.com/lh0x00/realmz/blob/feature/storage-engine-hardening/.github/workflows/hardened-release.yml).
 For general SDK build instructions, see [building.md](https://github.com/realm/realm-js/blob/HEAD/contrib/building.md).
 
 ## License

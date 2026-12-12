@@ -20,11 +20,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # NOTE: darwin binaries are built locally and attached to the release
-          # manually — github macos runners are unavailable/starved for this
-          # account (arm64 pool unsupported, intel pool queue-starved for hours)
           - os: linux
             runner: ubuntu-latest
+            arch: x64
+          - os: linux
+            runner: ubuntu-24.04-arm
+            arch: arm64
+          - os: windows
+            runner: windows-latest
             arch: x64
     steps:
       - name: Checkout code
@@ -48,7 +51,7 @@ jobs:
           cmake-version: ${{ env.CMAKE_VERSION }}
 
       - name: Linux environment setup
-        if: ${{ matrix.runner == 'ubuntu-latest' }}
+        if: ${{ runner.os == 'Linux' }}
         run: sudo apt-get install -y ninja-build
 
       - name: Install dependencies
@@ -60,10 +63,75 @@ jobs:
           PREBUILD_ARCH: ${{ matrix.arch }}
           REALM_LINUX_SYSTEM_TOOLCHAIN: "1"
 
+      - name: Verify binary loads
+        # bash for uniform quoting across linux/windows runners; a wrong-arch
+        # or missing-dependency binary fails dlopen here instead of reaching
+        # the release
+        shell: bash
+        run: |
+          ls packages/realm/prebuilds/realmz-*-napi-*.tar.gz
+          node -e "require('./packages/realm/prebuilds/node/realm.node'); console.log('binary loads OK')"
+
       - name: Upload prebuild artifact
         uses: actions/upload-artifact@v4
         with:
           name: prebuild-${{ matrix.os }}-${{ matrix.arch }}
+          path: packages/realm/prebuilds/realmz-*-napi-*.tar.gz
+
+  prebuild-darwin:
+    # One job builds both arches sequentially: arm64 native, then x64
+    # cross-compile. macOS runner capacity is the scarcest resource in the
+    # matrix, so we pay one queue wait instead of two.
+    name: Prebuild darwin arm64+x64
+    runs-on: macos-14
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: "recursive"
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup CMake
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: ${{ env.CMAKE_VERSION }}
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build arm64 (native)
+        run: npm run prebuild-node --workspace realmz
+        env:
+          PREBUILD_ARCH: arm64
+
+      - name: Verify arm64 binary
+        run: |
+          lipo -info packages/realm/prebuilds/node/realm.node | grep -q arm64
+          node -e "require('$(pwd)/packages/realm/prebuilds/node/realm.node'); console.log('arm64 binary loads OK')"
+
+      - name: Clean build dir for arch switch
+        # cmake caches CMAKE_OSX_ARCHITECTURES in the build dir — reusing it
+        # silently produces objects of the wrong arch
+        run: rm -rf packages/realm/binding/node/build
+
+      - name: Build x64 (cross-compile)
+        run: npm run prebuild-node --workspace realmz
+        env:
+          PREBUILD_ARCH: x64
+
+      - name: Verify x64 binary
+        run: |
+          lipo -info packages/realm/prebuilds/node/realm.node | grep -q x86_64
+
+      - name: Upload prebuild artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: prebuild-darwin
           path: packages/realm/prebuilds/realmz-*-napi-*.tar.gz
 
   package:
@@ -98,7 +166,7 @@ jobs:
 
   release:
     name: Create GitHub release
-    needs: [prebuild, package]
+    needs: [prebuild, prebuild-darwin, package]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
@@ -107,6 +175,16 @@ jobs:
         with:
           pattern: "*"
           merge-multiple: true
+
+      - name: Verify matrix completeness
+        # a partial matrix must never produce a release — missing binaries
+        # break installs on those platforms
+        run: |
+          for platform in linux-x64 linux-arm64 darwin-arm64 darwin-x64 win32-x64; do
+            ls realmz-*-napi-v6-${platform}.tar.gz > /dev/null || { echo "MISSING prebuild for ${platform}"; exit 1; }
+          done
+          ls realmz-*.tgz > /dev/null || { echo "MISSING npm tarball"; exit 1; }
+          echo "all 5 platform binaries + npm tarball present"
 
       - name: Release
         uses: softprops/action-gh-release@v2
